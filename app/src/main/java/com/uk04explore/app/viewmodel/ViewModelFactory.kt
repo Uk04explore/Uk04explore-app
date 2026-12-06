@@ -12,6 +12,7 @@ class ViewModelFactory(private val container: AppContainer) : ViewModelProvider.
             CatalogViewModel::class.java -> CatalogViewModel(container.catalogRepository) as T
             BookingViewModel::class.java -> BookingViewModel(container.bookingRepository) as T
             LeadViewModel::class.java -> LeadViewModel(container.leadRepository) as T
+            ContentViewModel::class.java -> ContentViewModel(container.contentRepository, container.notificationPrefs) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: $modelClass")
         }
     }

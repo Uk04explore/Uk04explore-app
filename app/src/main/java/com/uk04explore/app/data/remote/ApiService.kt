@@ -13,7 +13,10 @@ interface ApiService {
     suspend fun login(@Body body: LoginRequest): AuthResponse
 
     @GET("auth/me")
-    suspend fun me(): ItemResponse<User>
+    suspend fun me(): MeResponse
+
+    @POST("auth/refresh")
+    suspend fun refresh(@Body body: RefreshRequest): AuthResponse
 
     // ---- Catalog (public reads) ----
     @GET("vehicles")
@@ -49,6 +52,22 @@ interface ApiService {
 
     @PATCH("bookings/mine/{id}/cancel")
     suspend fun cancelBooking(@Path("id") id: String, @Body body: Map<String, String> = emptyMap()): ItemResponse<Booking>
+
+    // ---- Website / app content ----
+    @GET("site")
+    suspend fun getSite(): ItemResponse<SiteContent>
+
+    @GET("gallery")
+    suspend fun getGallery(@Query("limit") limit: Int? = null): ListResponse<GalleryItem>
+
+    @GET("notifications")
+    suspend fun getNotifications(
+        @Query("since") since: String? = null,
+        @Query("limit") limit: Int? = 30,
+    ): ListResponse<AppNotification>
+
+    @POST("notifications/devices")
+    suspend fun registerDevice(@Body body: DeviceTokenRequest): MessageResponse
 
     // ---- Plan trip / contact ----
     @POST("plan-trip")

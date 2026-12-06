@@ -51,3 +51,16 @@ val Danger = Color(0xFFEF4444)
 
 // WhatsApp green for query/chat buttons
 val WhatsAppGreen = Color(0xFF25D366)
+
+// ── UK04 dark-forest design system (matches the website + app mockups) ──
+val Pine950 = Color(0xFF052E1A)
+val Pine900 = Color(0xFF0A3622)
+val Pine800 = Color(0xFF0E4728)
+val Pine700 = Color(0xFF155C3B)
+val Lime = Color(0xFF9BE06F)
+val LimeSoft = Color(0xFFB2EC8C)
+val Snow = Color(0xFFF4F7F2)
+val Saffron = Color(0xFFFF8A1E)
+val Glass = Color(0x1AFFFFFF)       // 10% white
+val GlassBorder = Color(0x33FFFFFF) // 20% white
+val TextDim = Color(0xB3FFFFFF)     // 70% white

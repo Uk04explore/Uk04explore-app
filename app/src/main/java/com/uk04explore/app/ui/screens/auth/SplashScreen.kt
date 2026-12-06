@@ -73,10 +73,10 @@ fun SplashScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to HeroDeepBlue,
-                    0.35f to HeroViolet,
-                    0.7f to HeroMagenta,
-                    1f to HeroOrange,
+                    0f to Color(0xFF0A2533),
+                    0.4f to Pine800,
+                    0.75f to Pine900,
+                    1f to Pine950,
                 )
             ),
         contentAlignment = Alignment.Center,
@@ -118,7 +118,7 @@ fun SplashScreen(
                 lineTo(w, h)
                 close()
             }
-            drawPath(back, Color(0xCC3D1555))
+            drawPath(back, Color(0xCC2A5A50))
 
             val front = Path().apply {
                 moveTo(0f, h)
@@ -132,7 +132,7 @@ fun SplashScreen(
                 lineTo(w, h)
                 close()
             }
-            drawPath(front, Color(0xFF080418))
+            drawPath(front, Color(0xFF03200F))
         }
 
         // Centered content
@@ -166,7 +166,7 @@ fun SplashScreen(
             Spacer(Modifier.height(4.dp))
             Text(
                 "Think. Travel. Enjoy.",
-                color = Color(0xFFFFE28A),
+                color = Lime,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
             )

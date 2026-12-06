@@ -1,6 +1,12 @@
 package com.uk04explore.app.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -23,10 +29,16 @@ import com.uk04explore.app.ui.screens.home.HomeScreen
 import com.uk04explore.app.ui.screens.leads.ContactUsScreen
 import com.uk04explore.app.ui.screens.leads.PlanTripScreen
 import com.uk04explore.app.ui.screens.profile.ProfileScreen
+import com.uk04explore.app.ui.screens.about.AboutScreen
+import com.uk04explore.app.ui.screens.notifications.NotificationsScreen
 import com.uk04explore.app.viewmodel.*
 
 @Composable
-fun AppNavGraph(container: AppContainer) {
+fun AppNavGraph(
+    container: AppContainer,
+    pendingRoute: String? = null,
+    onPendingRouteHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val factory = ViewModelFactory(container)
 
@@ -34,6 +46,19 @@ fun AppNavGraph(container: AppContainer) {
     val catalogViewModel: CatalogViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
     val bookingViewModel: BookingViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
     val leadViewModel: LeadViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+    val contentViewModel: ContentViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
+    val unread by contentViewModel.unread.collectAsState()
+    val sessionChecked by authViewModel.sessionChecked.collectAsState()
+
+    // Opened from a phone notification → go straight to that trip (after the splash has finished).
+    LaunchedEffect(pendingRoute, sessionChecked) {
+        if (pendingRoute != null && sessionChecked) {
+            kotlinx.coroutines.delay(600)
+            navController.navigate(pendingRoute) { launchSingleTop = true }
+            contentViewModel.loadNotifications()
+            onPendingRouteHandled()
+        }
+    }
 
     fun goToMainTab(tab: MainTab) {
         navController.navigate(tab.route) {
@@ -68,16 +93,30 @@ fun AppNavGraph(container: AppContainer) {
         }
 
         composable(NavRoutes.HOME) {
-            MainScaffold(currentTab = MainTab.HOME, onTabSelected = { goToMainTab(it) }) { modifier ->
+            MainScaffold(currentTab = MainTab.HOME, onTabSelected = { goToMainTab(it) }, unreadUpdates = unread) { modifier ->
                 Box(modifier) {
-                    HomeScreen(authViewModel = authViewModel, onNavigate = { navController.navigate(it) })
+                    HomeScreen(authViewModel = authViewModel, contentViewModel = contentViewModel, onNavigate = { navController.navigate(it) })
+                }
+            }
+        }
+
+        composable(NavRoutes.ABOUT) {
+            MainScaffold(currentTab = MainTab.ABOUT, onTabSelected = { goToMainTab(it) }, unreadUpdates = unread) { modifier ->
+                Box(modifier) { AboutScreen(contentViewModel = contentViewModel) }
+            }
+        }
+
+        composable(NavRoutes.NOTIFICATIONS) {
+            MainScaffold(currentTab = MainTab.UPDATES, onTabSelected = { goToMainTab(it) }, unreadUpdates = unread) { modifier ->
+                Box(modifier) {
+                    NotificationsScreen(contentViewModel = contentViewModel, onNavigate = { navController.navigate(it) })
                 }
             }
         }
 
         composable(NavRoutes.MY_BOOKINGS) {
-            MainScaffold(currentTab = MainTab.BOOKINGS, onTabSelected = { goToMainTab(it) }) { modifier ->
-                Box(modifier) {
+            MainScaffold(currentTab = MainTab.BOOKINGS, onTabSelected = { goToMainTab(it) }, unreadUpdates = unread) { modifier ->
+                Box(modifier.background(Color(0xFF052E1A)).statusBarsPadding()) {
                     MyBookingsScreen(
                         authViewModel = authViewModel,
                         bookingViewModel = bookingViewModel,
@@ -88,8 +127,8 @@ fun AppNavGraph(container: AppContainer) {
         }
 
         composable(NavRoutes.PROFILE) {
-            MainScaffold(currentTab = MainTab.PROFILE, onTabSelected = { goToMainTab(it) }) { modifier ->
-                Box(modifier) {
+            MainScaffold(currentTab = MainTab.PROFILE, onTabSelected = { goToMainTab(it) }, unreadUpdates = unread) { modifier ->
+                Box(modifier.background(Color(0xFF052E1A)).statusBarsPadding()) {
                     ProfileScreen(
                         authViewModel = authViewModel,
                         onNavigate = { navController.navigate(it) },

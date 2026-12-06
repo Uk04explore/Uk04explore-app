@@ -2,3 +2,6 @@
 -keep class com.uk04explore.app.data.remote.dto.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*
+
+# Firebase / WorkManager workers are instantiated by reflection
+-keep class com.uk04explore.app.push.** { *; }

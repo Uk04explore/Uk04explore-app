@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+fun prop(name: String, default: String = ""): String =
+    (project.findProperty(name) as String?)?.trim().takeUnless { it.isNullOrEmpty() } ?: default
+
 android {
     namespace = "com.uk04explore.app"
     compileSdk = 34
@@ -12,19 +15,26 @@ android {
         applicationId = "com.uk04explore.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
-        // Backend base URL. Point this at your Render deployment for a release build.
-        buildConfigField("String", "API_BASE_URL", "\"https://uk04explore-api.onrender.com/api/\"")
+        // Live backend on Render (same API the website + admin use).
+        // To test against a laptop backend: add  uk04.apiUrl=http://192.168.1.5:5000/api/  to gradle.properties.
+        buildConfigField("String", "API_BASE_URL", "\"${prop("uk04.apiUrl", "https://uk04explore-backend-1.onrender.com/api/")}\"")
+        buildConfigField("String", "WEBSITE_URL", "\"${prop("uk04.websiteUrl", "https://uk04explore.com")}\"")
+
+        // ── Firebase push (dormant until filled) ──
+        // Firebase console → Project settings → General → your Android app. Copy the 4 values into
+        // gradle.properties (uk04.firebase.*). Leave empty = in-app + background-check notifications only.
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${prop("uk04.firebase.appId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${prop("uk04.firebase.apiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${prop("uk04.firebase.projectId")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${prop("uk04.firebase.senderId")}\"")
     }
 
     buildTypes {
         debug {
-            // Local backend. Use 10.0.2.2 for the Android emulator (host machine as seen from it),
-            // or your laptop's LAN IPv4 (shown by `ipconfig`) for a real phone on the same Wi-Fi.
-            // Currently set to the LAN IP from the user's `ipconfig` output.
-            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.5:5000/api/\"")
+            // Debug builds now talk to the live backend too (see defaultConfig / uk04.apiUrl).
         }
         release {
             isMinifyEnabled = true
@@ -71,6 +81,13 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Background check for new trip plans (works today, no Firebase needed)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+
+    // Firebase Cloud Messaging — compiled in, only activated when uk04.firebase.* values are set
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
